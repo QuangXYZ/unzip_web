@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Zipper – Compress & Extract Files | KasumiLabs</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <meta name="description"
+        content="File Zipper is the fastest, simplest file compression & extraction app. Compress ZIP files, extract archives, and manage your files effortlessly. 100% free, works offline. By KasumiLabs.">
+    <meta name="keywords" content="file zipper, zip files, extract files, compress, archive, unzip, KasumiLabs">
+    <meta property="og:title" content="File Zipper – Compress & Extract Files">
+    <meta property="og:description"
+        content="The fastest, simplest way to compress and extract files on your device. Free, offline, secure.">
+    <meta property="og:type" content="website">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #7C3AED;
+            --primary-light: #A78BFA;
+            --primary-dark: #5B21B6;
+            --secondary: #06B6D4;
+            --accent: #F59E0B;
+            --bg-dark: #0A0A0F;
+            --bg-card: #12121A;
+            --bg-card2: #1A1A28;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border: rgba(124, 58, 237, 0.2);
+            --glow: rgba(124, 58, 237, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ===================== BACKGROUND ===================== */
+        .bg-gradient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 0%, rgba(124, 58, 237, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 100%, rgba(6, 182, 212, 0.1) 0%, transparent 60%),
+                var(--bg-dark);
+            pointer-events: none;
+        }
+
+        .mesh-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(124, 58, 237, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(124, 58, 237, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        /* ===================== LAYOUT ===================== */
+        .wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===================== NAV ===================== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 16px 0;
+            background: rgba(10, 10, 15, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(124, 58, 237, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .logo-text {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #fff, var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white !important;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-weight: 600 !important;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+            transition: all 0.2s !important;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 30px rgba(124, 58, 237, 0.6) !important;
+            color: white !important;
+        }
+
+        /* ===================== HERO ===================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 0 80px;
+        }
+
+        .hero-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(124, 58, 237, 0.15);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary-light);
+            margin-bottom: 24px;
+            animation: fadeInDown 0.6s ease both;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+
+        .hero-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2.6rem, 5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            animation: fadeInUp 0.7s ease 0.1s both;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            line-height: 1.7;
+            animation: fadeInUp 0.7s ease 0.2s both;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.7s ease 0.3s both;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 16px 32px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.5);
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 40px rgba(124, 58, 237, 0.7);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.06);
+            color: var(--text-primary);
+            padding: 16px 32px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 48px;
+            animation: fadeInUp 0.7s ease 0.4s both;
+        }
+
+        .stat-item {
+            border-left: 2px solid var(--primary);
+            padding-left: 16px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Hero image */
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInRight 0.8s ease 0.2s both;
+            position: relative;
+        }
+
+        .phone-mockup {
+            position: relative;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .phone-mockup img {
+            width: 100%;
+            border-radius: 32px;
+            box-shadow:
+                0 0 0 1px rgba(124, 58, 237, 0.3),
+                0 40px 80px rgba(0, 0, 0, 0.5),
+                0 0 80px rgba(124, 58, 237, 0.2);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .glow-ring {
+            position: absolute;
+            inset: -20px;
+            border-radius: 50px;
+            background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* ===================== FEATURES ===================== */
+        .section {
+            padding: 100px 0;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--primary-light);
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            max-width: 540px;
+        }
+
+        .section-header {
+            margin-bottom: 64px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.05) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(124, 58, 237, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 30px rgba(124, 58, 237, 0.15);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .icon-purple { background: rgba(124, 58, 237, 0.2); }
+        .icon-cyan { background: rgba(6, 182, 212, 0.2); }
+        .icon-amber { background: rgba(245, 158, 11, 0.2); }
+        .icon-emerald { background: rgba(16, 185, 129, 0.2); }
+        .icon-rose { background: rgba(244, 63, 94, 0.2); }
+        .icon-indigo { background: rgba(99, 102, 241, 0.2); }
+
+        .feature-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* ===================== HOW IT WORKS ===================== */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            position: relative;
+        }
+
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 32px;
+            left: 16%;
+            right: 16%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0.3;
+        }
+
+        .step-card {
+            text-align: center;
+            padding: 32px 24px;
+        }
+
+        .step-number {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin: 0 auto 24px;
+            box-shadow: 0 0 25px rgba(124, 58, 237, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .step-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ===================== FORMATS ===================== */
+        .formats-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 60px;
+        }
+
+        .formats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .format-tag {
+            background: rgba(124, 58, 237, 0.15);
+            border: 1px solid rgba(124, 58, 237, 0.25);
+            color: var(--primary-light);
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: monospace;
+            transition: all 0.2s;
+        }
+
+        .format-tag:hover {
+            background: rgba(124, 58, 237, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* ===================== TRUST SECTION ===================== */
+        .trust-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .trust-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            transition: all 0.3s;
+        }
+
+        .trust-card:hover {
+            border-color: rgba(124, 58, 237, 0.4);
+            transform: translateY(-4px);
+        }
+
+        .trust-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .trust-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .trust-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ===================== ABOUT PUBLISHER ===================== */
+        .publisher-section {
+            padding: 100px 0;
+        }
+
+        .publisher-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 64px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .publisher-card::after {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .publisher-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 24px;
+            box-shadow: 0 0 40px rgba(124, 58, 237, 0.4);
+        }
+
+        .publisher-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .publisher-tagline {
+            color: var(--primary-light);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .publisher-desc {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        .publisher-contact {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 12px 24px;
+            background: rgba(124, 58, 237, 0.15);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .publisher-contact:hover {
+            background: rgba(124, 58, 237, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .publisher-values {
+            display: grid;
+            gap: 20px;
+        }
+
+        .value-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 20px;
+            background: var(--bg-card2);
+            border-radius: 14px;
+            border: 1px solid rgba(124, 58, 237, 0.1);
+        }
+
+        .value-emoji {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .value-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .value-text {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* ===================== CTA ===================== */
+        .cta-section {
+            padding: 80px 0 120px;
+        }
+
+        .cta-card {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(6, 182, 212, 0.1));
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 28px;
+            padding: 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        .cta-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+
+        .cta-sub {
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .store-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .store-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-card);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 14px;
+            text-decoration: none;
+            transition: all 0.3s;
+            min-width: 200px;
+        }
+
+        .store-btn:hover {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+        }
+
+        .store-btn-icon {
+            font-size: 2rem;
+        }
+
+        .store-btn-text {
+            text-align: left;
+        }
+
+        .store-btn-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .store-btn-name {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        /* ===================== FOOTER ===================== */
+        footer {
+            border-top: 1px solid rgba(124, 58, 237, 0.1);
+            padding: 40px 0;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .footer-copy {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-light);
+        }
+
+        /* ===================== ANIMATIONS ===================== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 48px;
+                text-align: center;
+            }
+
+            .hero-visual {
+                order: -1;
+            }
+
+            .phone-mockup {
+                max-width: 280px;
+            }
+
+            .hero-stats {
+                justify-content: center;
+            }
+
+            .hero-actions {
+                justify-content: center;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .steps-grid::before {
+                display: none;
+            }
+
+            .trust-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .publisher-card {
+                grid-template-columns: 1fr;
+                padding: 40px;
+                gap: 40px;
+            }
+
+            .cta-card {
+                padding: 48px 24px;
+            }
+
+            .formats-section {
+                padding: 40px 24px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-stats {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-gradient"></div>
+    <div class="mesh-grid"></div>
+
+    <div class="wrapper">
+        <!-- NAV -->
+        <nav>
+            <div class="container">
+                <div class="nav-inner">
+                    <a href="#" class="logo">
+                        <div class="logo-icon"><img src="favicon.png" alt="File Zipper icon"></div>
+                        <span class="logo-text">File Zipper</span>
+                    </a>
+                    <ul class="nav-links">
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How it works</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="https://play.google.com/store/apps/details?id=com.filezipper.file_zipper" class="nav-cta">Download Free</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-inner">
+                    <div class="hero-content">
+                        <div class="hero-badge">
+                            <div class="badge-dot"></div>
+                            Free to Download · Works Offline · No Registration
+                        </div>
+                        <h1 class="hero-title">
+                            Compress & Extract<br>
+                            Files <span class="gradient-text">Instantly</span>
+                        </h1>
+                        <p class="hero-subtitle">
+                            The ultimate file compression & extraction app.
+                            Zip, unzip, and manage your archives in seconds — fully on your device, no cloud, no account needed.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="https://play.google.com/store/apps/details?id=com.filezipper.file_zipper" class="btn-primary" id="hero-download-btn">
+                                📥 Download Free
+                            </a>
+                            <a href="#features" class="btn-secondary">
+                                ✨ See Features
+                            </a>
+                        </div>
+                        <div class="hero-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">Free</div>
+                                <div class="stat-label">Download</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">Offline</div>
+                                <div class="stat-label">Works Anywhere</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">16+</div>
+                                <div class="stat-label">Languages</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="phone-mockup">
+                            <div class="glow-ring"></div>
+                            <img src="app_screenshot.png" alt="File Zipper app screenshot showing compression and extraction interface">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section class="section" id="features">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-label">Features</span>
+                    <h2 class="section-title">Everything you need,<br><span class="gradient-text">nothing you don't</span></h2>
+                    <p class="section-subtitle">Powerful file management tools designed to be simple and fast for everyone.</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-purple"><img src="favicon.png" alt="" style="width:32px;height:32px;border-radius:8px;"></div>
+                        <div class="feature-title">Compress Files</div>
+                        <p class="feature-desc">Create ZIP archives from any files or folders on your device with a single tap. Reduce storage usage instantly.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-cyan">📂</div>
+                        <div class="feature-title">Extract Archives</div>
+                        <p class="feature-desc">Open and extract ZIP, TAR, GZ, BZ2, and more. Preview archive contents before extracting.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-amber">⚡</div>
+                        <div class="feature-title">Lightning Fast</div>
+                        <p class="feature-desc">Optimized compression engine processes files in seconds. Handle large multi-GB archives with ease.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-emerald">🔒</div>
+                        <div class="feature-title">100% Offline</div>
+                        <p class="feature-desc">All processing happens locally on your device. Your files never leave your phone — complete privacy guaranteed.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-rose">📋</div>
+                        <div class="feature-title">Operation History</div>
+                        <p class="feature-desc">Track all your compression and extraction operations in a convenient history log for quick access.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-indigo">🌍</div>
+                        <div class="feature-title">16+ Languages</div>
+                        <p class="feature-desc">Available in English, Vietnamese, Japanese, Korean, Spanish, French, German, and many more languages.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="section" id="how-it-works" style="background: rgba(255,255,255,0.01); border-top: 1px solid rgba(124,58,237,0.07); border-bottom: 1px solid rgba(124,58,237,0.07);">
+            <div class="container">
+                <div class="section-header reveal" style="text-align:center;">
+                    <span class="section-label">How It Works</span>
+                    <h2 class="section-title">Three steps to manage<br><span class="gradient-text">any archive</span></h2>
+                </div>
+                <div class="steps-grid">
+                    <div class="step-card reveal">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Select Files</div>
+                        <p class="step-desc">Pick any files or folders from your device storage using the intuitive file browser.</p>
+                    </div>
+                    <div class="step-card reveal">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Choose Action</div>
+                        <p class="step-desc">Tap Compress to create a ZIP, or select any archive and tap Extract to unpack it.</p>
+                    </div>
+                    <div class="step-card reveal">
+                        <div class="step-number">3</div>
+                        <div class="step-title">Done!</div>
+                        <p class="step-desc">Your files are processed instantly and saved. Get a notification when complete.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUPPORTED FORMATS -->
+        <section class="section">
+            <div class="container">
+                <div class="formats-section reveal">
+                    <div style="display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 32px; flex-wrap: wrap;">
+                        <div>
+                            <span class="section-label">File Formats</span>
+                            <h2 class="section-title" style="font-size: 1.8rem;">Supports all major<br><span class="gradient-text">archive formats</span></h2>
+                            <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 12px;">Read, extract, and create the formats you need, when you need them.</p>
+                        </div>
+                    </div>
+                    <div class="formats-grid">
+                        <span class="format-tag">.zip</span>
+                        <span class="format-tag">.tar</span>
+                        <span class="format-tag">.gz</span>
+                        <span class="format-tag">.tar.gz</span>
+                        <span class="format-tag">.tgz</span>
+                        <span class="format-tag">.bz2</span>
+                        <span class="format-tag">.tar.bz2</span>
+                        <span class="format-tag">.xz</span>
+                        <span class="format-tag">.tar.xz</span>
+                        <span class="format-tag">.jar</span>
+                        <span class="format-tag">.apk</span>
+                        <span class="format-tag">.epub</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRUST / PRIVACY -->
+        <section class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-label">Privacy & Trust</span>
+                    <h2 class="section-title">Built with your<br><span class="gradient-text">privacy first</span></h2>
+                </div>
+                <div class="trust-grid">
+                    <div class="trust-card reveal">
+                        <div class="trust-icon">🔐</div>
+                        <div>
+                            <div class="trust-title">No File Collection</div>
+                            <p class="trust-desc">Your files are never uploaded or transmitted anywhere. All processing is done entirely on your device.</p>
+                        </div>
+                    </div>
+                    <div class="trust-card reveal">
+                        <div class="trust-icon">📵</div>
+                        <div>
+                            <div class="trust-title">Works Fully Offline</div>
+                            <p class="trust-desc">No internet connection required. Use File Zipper anywhere, even in airplane mode.</p>
+                        </div>
+                    </div>
+                    <div class="trust-card reveal">
+                        <div class="trust-icon">🎯</div>
+                        <div>
+                            <div class="trust-title">Minimal Permissions</div>
+                            <p class="trust-desc">Only requests storage access needed for file operations. No camera, microphone, or location access.</p>
+                        </div>
+                    </div>
+                    <div class="trust-card reveal">
+                        <div class="trust-icon">🛡️</div>
+                        <div>
+                            <div class="trust-title">Anonymous Analytics Only</div>
+                            <p class="trust-desc">Firebase collects only anonymous crash reports and usage stats to help us improve the app quality.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT PUBLISHER -->
+        <section class="publisher-section" id="about">
+            <div class="container">
+                <div class="publisher-card reveal">
+                    <div class="publisher-left">
+                        <div class="publisher-logo">🌸</div>
+                        <h2 class="publisher-name">KasumiLabs</h2>
+                        <p class="publisher-tagline">Crafting Elegant Mobile Experiences</p>
+                        <p class="publisher-desc">
+                            KasumiLabs is an independent mobile app development studio passionate about building
+                            tools that make everyday tasks simpler and more efficient. We believe great software
+                            should be intuitive, privacy-respecting, and accessible to everyone.
+                            <br><br>
+                            Every app we create is designed with care — focusing on performance, clean design,
+                            and user privacy above all else.
+                        </p>
+                        <a href="mailto:quang.kasumi@gmail.com" class="publisher-contact">
+                            ✉️ quang.kasumi@gmail.com
+                        </a>
+                    </div>
+                    <div class="publisher-values">
+                        <div class="value-item">
+                            <div class="value-emoji">🎨</div>
+                            <div>
+                                <div class="value-title">Design-First Philosophy</div>
+                                <p class="value-text">We craft beautiful, intuitive interfaces that users love at first sight.</p>
+                            </div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-emoji">🔒</div>
+                            <div>
+                                <div class="value-title">Privacy by Default</div>
+                                <p class="value-text">We never compromise on user privacy. Your data stays on your device.</p>
+                            </div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-emoji">⚡</div>
+                            <div>
+                                <div class="value-title">Performance Obsessed</div>
+                                <p class="value-text">Smooth, fast apps that work flawlessly on a wide range of devices.</p>
+                            </div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-emoji">🌍</div>
+                            <div>
+                                <div class="value-title">Global Accessibility</div>
+                                <p class="value-text">Multi-language support to serve users worldwide in their native language.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="cta-section" id="download">
+            <div class="container">
+                <div class="cta-card reveal">
+                    <h2 class="cta-title">Ready to manage your files<br><span class="gradient-text">smarter?</span></h2>
+                    <p class="cta-sub">Download File Zipper for free today. No sign-up, no subscription.</p>
+                    <div class="store-buttons">
+                        <a href="https://play.google.com/store/apps/details?id=com.filezipper.file_zipper" class="store-btn" id="play-store-btn" style="padding: 0; background: transparent; border: none; min-width: auto;">
+                            <img src="google_play_badge.svg" alt="Get it on Google Play" style="height: 60px; display: block;">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <div class="container">
+                <div class="footer-inner">
+                    <div class="footer-left">
+                        <div class="logo">
+                            <div class="logo-icon" style="width:28px;height:28px;"><img src="favicon.png" alt="File Zipper"></div>
+                            <span class="logo-text" style="font-size:1rem;">File Zipper</span>
+                        </div>
+                        <span class="footer-copy">© 2026 KasumiLabs. All rights reserved.</span>
+                    </div>
+                    <div class="footer-links">
+                        <a href="https://quangxyz.github.io/unzip_policy/">Privacy Policy</a>
+                        <a href="mailto:quang.kasumi@gmail.com">Contact</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Scroll reveal
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, i * 80);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+        reveals.forEach(el => observer.observe(el));
+
+        // Nav on scroll
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 60) {
+                nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.4)';
+            } else {
+                nav.style.boxShadow = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>
